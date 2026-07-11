@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PULSEORIGN">
 <meta name="theme-color" content="#0F1114">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Gowun+Batang:wght@400;700&family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Song+Myung&family=Bebas+Neue&family=Anton&family=Space+Grotesk:wght@700&family=Unbounded:wght@800&family=Permanent+Marker&family=Monoton&family=Playfair+Display:wght@700&family=Cinzel:wght@700&family=Syne:wght@800&family=Michroma&family=Black+Han+Sans&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Gowun+Batang:wght@400;700&family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Song+Myung&family=Bebas+Neue&family=Anton&family=Space+Grotesk:wght@700&family=Unbounded:wght@800&family=Permanent+Marker&family=Monoton&family=Playfair+Display:wght@700&family=Cinzel:wght@700&family=Syne:wght@800&family=Michroma&family=Black+Han+Sans&family=Nanum+Myeongjo:wght@800&family=Cormorant+Garamond:wght@600&family=Libre+Baskerville:wght@700&family=Great+Vibes&family=Dancing+Script:wght@700&family=Parisienne&family=Sacramento&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0F1114; --panel:#16181D; --panel2:#1E2127; --line:#2C3038;
@@ -85,6 +85,28 @@ input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--mist);border:none}
 #bgControls{display:none;width:100%}
 #bgControls.show{display:block}
+.grp{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden;background:rgba(255,255,255,.012)}
+.grp-h{padding:11px 14px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mist);
+  cursor:pointer;user-select:none;display:flex;align-items:center;background:var(--panel2)}
+.grp-h .chev{margin-left:auto;color:var(--dim);font-size:11px;transition:transform .2s}
+.grp:not(.open) .chev{transform:rotate(-90deg)}
+.grp-b{padding:2px 14px 14px;display:none}
+.grp.open .grp-b{display:block}
+#miniWrap{position:fixed;right:12px;bottom:12px;z-index:50;display:none;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.65);background:#000}
+#miniWrap.show{display:block}
+#miniWrap canvas{display:block;width:min(460px,92vw);height:auto;cursor:pointer}
+#miniBar{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);
+  padding:5px 10px;font-size:11px;color:var(--dim);cursor:pointer}
+#miniBar b{color:var(--mist);font-weight:500}
+#miniClose{background:none;border:none;color:var(--dim);font-size:14px;cursor:pointer;padding:0 2px}
+#miniClose:hover{color:var(--text)}
+.fsbtn{position:absolute;top:10px;right:10px;z-index:6;background:rgba(18,20,24,.72);border:1px solid var(--line);
+  color:var(--mist);border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+.fsbtn:hover{color:var(--text);border-color:var(--mist)}
+.preview-wrap.fsmode{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;
+  background:#000;border:none;border-radius:0}
+.preview-wrap.fsmode canvas{width:auto;height:auto;max-width:100vw;max-height:100vh}
 .preview-wrap{background:#000;border-radius:12px;overflow:hidden;position:relative;border:1px solid var(--line)}
 #canvas{display:block;width:100%;height:auto;touch-action:none;cursor:default}
 .drag-hint{font-size:12px;color:var(--dim);text-align:center;margin-top:8px}
@@ -106,6 +128,12 @@ button.big:disabled{opacity:.4;cursor:default}
   border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;text-decoration:none;color:var(--text)}
 .dl:hover{border-color:var(--rain)}
 .dl .save{color:var(--amber);font-weight:700;font-size:13px;white-space:nowrap}
+.tsbox{width:100%;min-height:130px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-size:13px;font-family:ui-monospace,'SF Mono',Menlo,monospace;line-height:1.9;
+  padding:10px 12px;margin-top:8px;resize:vertical;outline:none}
+.track .drag{cursor:grab;touch-action:none;font-size:15px;color:var(--dim);padding:4px 6px}
+.track .drag:active{cursor:grabbing;color:var(--mist)}
+.track-wrap.dragme .track{border-color:var(--mist);background:rgba(201,210,221,.06)}
 .tip{font-size:12px;color:var(--dim);line-height:1.8;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .tip b{color:var(--mist);font-weight:500}
 @media (max-width:520px){ .card{padding:14px} header{padding:20px 16px 12px} main{padding:0 14px} .sliders{grid-template-columns:1fr} }
@@ -137,10 +165,11 @@ button.big:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 2. 디자인 -->
-<section class="card closed">
+<section class="card">
   <h2><span class="n">二</span>영상 디자인<span class="chev">▾</span></h2>
   <div class="card-body">
 
+  <div class="grp open"><div class="grp-h">화면 · 배경<span class="chev">▾</span></div><div class="grp-b">
   <div class="opt-label">화면 비율</div>
   <div class="row" id="ratioRow">
     <button class="chip on" data-w="1920" data-h="1080">16:9 유튜브</button>
@@ -175,6 +204,9 @@ button.big:disabled{opacity:.4;cursor:default}
     </div>
   </div>
 
+  </div></div>
+
+  <div class="grp"><div class="grp-h">모션 · 질감<span class="chev">▾</span></div><div class="grp-b">
   <div class="opt-label">배경 모션</div>
   <div class="row" id="motionRow">
     <button class="chip" data-mo="none">정지</button>
@@ -183,6 +215,9 @@ button.big:disabled{opacity:.4;cursor:default}
     <button class="chip" data-mo="pulse">비트 펄스</button>
     <button class="chip" data-mo="orbit">오빗</button>
     <button class="chip" data-mo="cinema">시네마 팬</button>
+    <button class="chip" data-mo="ken">켄 번즈</button>
+    <button class="chip" data-mo="sway">스웨이</button>
+    <button class="chip" data-mo="heartbeat">하트비트</button>
   </div>
 
   <div class="opt-label">질감 오버레이</div>
@@ -196,6 +231,14 @@ button.big:disabled{opacity:.4;cursor:default}
     <button class="chip" data-am="bokeh">🔮 보케</button>
     <button class="chip" data-am="fog">🌫 안개</button>
     <button class="chip" data-am="stars">🌌 별</button>
+    <button class="chip" data-am="sunhaze">🌇 골든 헤이즈 LA</button>
+    <button class="chip" data-am="lightleak">📸 라이트 리크</button>
+    <button class="chip" data-am="citylights">🌃 시티 라이트 NY</button>
+    <button class="chip" data-am="steam">♨️ 스트리트 스팀</button>
+    <button class="chip" data-am="aurora">🌠 오로라</button>
+    <button class="chip" data-am="prism">🌈 프리즘 플레어</button>
+    <button class="chip" data-am="vhs">📼 VHS</button>
+    <button class="chip" data-am="embers">🔥 엠버</button>
   </div>
   <div class="sliders">
     <div class="slider"><label>질감 강도 <b id="ambIntV">60%</b></label>
@@ -203,6 +246,9 @@ button.big:disabled{opacity:.4;cursor:default}
     <div></div>
   </div>
 
+  </div></div>
+
+  <div class="grp"><div class="grp-h">폰트 · 색상 · 효과<span class="chev">▾</span></div><div class="grp-b">
   <div class="opt-label">제목 폰트</div>
   <div class="row" id="fontRow">
     <button class="chip on" data-f="0" style="font-family:'Noto Sans KR';font-weight:900">고딕</button>
@@ -223,6 +269,17 @@ button.big:disabled{opacity:.4;cursor:default}
     <button class="chip" data-f="15" style="font-family:'Michroma';font-size:11px">MICHROMA</button>
     <button class="chip" data-f="16" style="font-family:'Black Han Sans'">블랙한산스</button>
     <button class="chip" data-f="17" style="font-family:'Nanum Myeongjo';font-weight:800">나눔명조</button>
+    <button class="chip" data-f="18" style="font-family:'Cormorant Garamond';font-weight:600">Cormorant</button>
+    <button class="chip" data-f="19" style="font-family:'Libre Baskerville';font-weight:700;font-size:12px">Baskerville</button>
+    <button class="chip" data-f="20" style="font-family:'Great Vibes';font-size:17px">Great Vibes</button>
+    <button class="chip" data-f="21" style="font-family:'Dancing Script';font-weight:700;font-size:16px">Dancing</button>
+    <button class="chip" data-f="22" style="font-family:'Parisienne';font-size:16px">Parisienne</button>
+    <button class="chip" data-f="23" style="font-family:'Sacramento';font-size:16px">Sacramento</button>
+  </div>
+  <div class="sliders">
+    <div class="slider"><label>제목 크기 <b id="titleSizeV">100%</b></label>
+      <input type="range" id="titleSize" min="50" max="170" value="100"></div>
+    <div></div>
   </div>
 
   <div class="opt-label">색상</div>
@@ -231,15 +288,7 @@ button.big:disabled{opacity:.4;cursor:default}
     <label class="colorpick"><input type="color" id="waveColor" value="#FFFFFF">파형 색</label>
   </div>
   <div class="opt-label">추천 팔레트 (제목+파형 세트)</div>
-  <div class="row" id="paletteRow">
-    <button class="chip" data-t="#FFFFFF" data-w="#FFFFFF">퓨어 화이트</button>
-    <button class="chip" data-t="#E9EDF3" data-w="#C6CFDA">실버</button>
-    <button class="chip" data-t="#F4E4BC" data-w="#E5C377">샴페인 골드</button>
-    <button class="chip" data-t="#F6D3C8" data-w="#E5A18F">로즈</button>
-    <button class="chip" data-t="#DEF0FA" data-w="#9BCEEC">아이스 블루</button>
-    <button class="chip" data-t="#E5DAF6" data-w="#BEA7E7">라벤더</button>
-    <button class="chip" data-t="#D6F4E6" data-w="#7FE3BC">네온 민트</button>
-  </div>
+  <div class="row" id="paletteRow"></div>
 
   <div class="opt-label">효과</div>
   <div class="row" id="fxRow">
@@ -250,6 +299,9 @@ button.big:disabled{opacity:.4;cursor:default}
     <button class="chip on" data-fx="vignette">비네트</button>
   </div>
 
+  </div></div>
+
+  <div class="grp"><div class="grp-h">파형<span class="chev">▾</span></div><div class="grp-b">
   <div class="opt-label">파형 스타일</div>
   <div class="row" id="waveRow">
     <button class="chip on" data-wv="bars">막대</button>
@@ -263,7 +315,10 @@ button.big:disabled{opacity:.4;cursor:default}
     <button class="chip" data-wv="spectrum">스펙트럼 마운틴</button>
     <button class="chip" data-wv="orbit2">듀얼 서클</button>
     <button class="chip" data-wv="strings">스트링</button>
-    <button class="chip" data-wv="core">펄스 코어</button>
+    <button class="chip" data-wv="reflect">선셋 리플렉트 LA</button>
+    <button class="chip" data-wv="skyline">스카이라인 NY</button>
+    <button class="chip" data-wv="flow">파티클 플로우</button>
+    <button class="chip" data-wv="arc">아치 EQ</button>
   </div>
 
   <div class="sliders">
@@ -276,6 +331,7 @@ button.big:disabled{opacity:.4;cursor:default}
     <div class="slider"><label>파형 세로 크기 <b id="waveSHV">100%</b></label>
       <input type="range" id="waveSH" min="30" max="220" value="100"></div>
   </div>
+  </div></div>
 </div>
 </section>
 
@@ -283,7 +339,8 @@ button.big:disabled{opacity:.4;cursor:default}
 <section class="card">
   <h2><span class="n">三</span>미리보기 · 영상 만들기<span class="chev">▾</span></h2>
   <div class="card-body">
-  <div class="preview-wrap"><canvas id="canvas" width="1920" height="1080"></canvas></div>
+  <div class="preview-wrap"><canvas id="canvas" width="1920" height="1080"></canvas>
+    <button class="fsbtn" id="fsBtn" title="전체화면">⛶</button></div>
   <div class="drag-hint">화면 속 <b>제목 · 트랙 번호 · 가사 · 파형</b>을 직접 드래그해서 원하는 위치로 옮길 수 있어요</div>
 
   <div class="opt-label">출력 화질</div>
@@ -302,6 +359,13 @@ button.big:disabled{opacity:.4;cursor:default}
   <div class="status" id="status">곡을 추가하고 「영상 만들기」를 누르면 전곡을 하나의 4K 영상으로 고속 인코딩합니다.</div>
   <div class="downloads" id="downloads"></div>
 
+  <div class="opt-label">유튜브 타임스탬프 (설명란용)</div>
+  <div class="row">
+    <button class="chip" id="tsBtn">타임스탬프 만들기</button>
+    <button class="chip" id="tsCopy" style="display:none">📋 복사</button>
+  </div>
+  <textarea id="tsBox" class="tsbox" style="display:none" readonly></textarea>
+
   <div class="tip">
     <b>구간 선택</b> — 곡 목록의 「구간」 버튼으로 각 곡에서 쓸 부분을 잘라낼 수 있습니다. 쇼츠·릴스용으로 하이라이트 15·30·60초 프리셋도 준비돼 있어요.<br>
     <b>가사 자막</b> — 「가사」 버튼에 가사를 붙여넣으면 자막으로 나옵니다. [mm:ss.xx] 타임코드(LRC)는 정확히 싱크, 일반 텍스트는 자동 배분.<br>
@@ -311,6 +375,8 @@ button.big:disabled{opacity:.4;cursor:default}
 </section>
 
 </main>
+
+<div id="miniWrap"><div id="miniBar"><b>라이브 미리보기</b><span>탭하면 이동 <button id="miniClose" title="닫기">✕</button></span></div><canvas id="miniCanvas" width="320" height="180"></canvas></div>
 
 <script>
 /*!
@@ -386,7 +452,7 @@ const state = {
     lyrics:{x:.5, y:.84, custom:false},
   },
   waveColor:'#FFFFFF', titleColor:'#FFFFFF',
-  glow:1, shadowOn:true, vignette:true,
+  glow:1, shadowOn:true, vignette:true, titleScale:1, solo:false,
   font: {fam:"'Noto Sans KR'", weight:900, mul:1, load:"Noto Sans KR"},
   mode: null, playing:false, rendering:false, cancelRender:false,
   currentIdx:0, trackStartAt:0, playAllStart:0, titleShownAt:0,
@@ -415,6 +481,12 @@ const FONTS=[
   {fam:"'Michroma'", weight:400, mul:.76, load:"Michroma"},
   {fam:"'Black Han Sans'", weight:400, mul:1.05, load:"Black Han Sans"},
   {fam:"'Nanum Myeongjo'", weight:800, mul:.95, load:"Nanum Myeongjo"},
+  {fam:"'Cormorant Garamond'", weight:600, mul:1.0, load:"Cormorant Garamond"},
+  {fam:"'Libre Baskerville'", weight:700, mul:.85, load:"Libre Baskerville"},
+  {fam:"'Great Vibes'", weight:400, mul:1.4, load:"Great Vibes"},
+  {fam:"'Dancing Script'", weight:700, mul:1.2, load:"Dancing Script"},
+  {fam:"'Parisienne'", weight:400, mul:1.3, load:"Parisienne"},
+  {fam:"'Sacramento'", weight:400, mul:1.35, load:"Sacramento"},
 ];
 
 let audioCtx=null, analyser=null, destNode=null, srcNode=null, recorder=null, chunks=[];
@@ -443,6 +515,38 @@ function ensureCtx(){
   if(audioCtx.state==='suspended') audioCtx.resume();
 }
 const yieldTask=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});
+
+/* ── 드래그로 곡 순서 변경 (마우스·터치 공통) ── */
+function startDragReorder(e, idx){
+  if(state.playing||state.rendering) return;
+  e.preventDefault();
+  let cur=idx;
+  const mark=()=>{ document.querySelectorAll('.track-wrap').forEach(w=>
+    w.classList.toggle('dragme', +w.dataset.idx===cur)); };
+  mark();
+  const move=ev=>{
+    const el=document.elementFromPoint(ev.clientX, ev.clientY);
+    const wrap=el&&el.closest? el.closest('.track-wrap'):null;
+    if(!wrap) return;
+    const t=+wrap.dataset.idx;
+    if(!Number.isNaN(t)&&t!==cur){
+      const [item]=state.tracks.splice(cur,1);
+      state.tracks.splice(t,0,item);
+      cur=t;
+      renderTracklist(); mark();
+    }
+  };
+  const up=()=>{
+    document.removeEventListener('pointermove',move);
+    document.removeEventListener('pointerup',up);
+    document.removeEventListener('pointercancel',up);
+    document.querySelectorAll('.track-wrap').forEach(w=>w.classList.remove('dragme'));
+    drawIdle();
+  };
+  document.addEventListener('pointermove',move);
+  document.addEventListener('pointerup',up);
+  document.addEventListener('pointercancel',up);
+}
 
 /* ── 구간 미리듣기 스니펫 플레이어 ── */
 let snippetSrc=null;
@@ -521,7 +625,8 @@ function renderTracklist(){
     const wrap=document.createElement('div'); wrap.className='track-wrap';
     const el=document.createElement('div'); el.className='track';
     const trimmed=t.clipStart>0.05||t.clipEnd<t.duration-0.05;
-    el.innerHTML=`<span class="idx">${String(i+1).padStart(2,'0')}</span>
+    wrap.dataset.idx=i;
+    el.innerHTML=`<button class="drag" title="드래그로 순서 변경">⠿</button><span class="idx">${String(i+1).padStart(2,'0')}</span>
       <input type="text" value="${t.name.replace(/"/g,'&quot;')}" aria-label="곡 제목">
       <span class="dur">${trimmed? fmt(effDur(t))+' / ':''}${fmt(t.duration)}</span>
       <button class="tbtn clip${trimmed?' has':''}">구간</button>
@@ -558,8 +663,11 @@ function renderTracklist(){
       <div class="clip-presets" style="margin:8px 0 0">
         <button class="chip pS">▶ 시작 지점 듣기</button>
         <button class="chip pE">▶ 끝 지점 듣기</button>
-        <button class="chip pA">▶ 구간 처음 5초</button>
         <button class="chip pX">■ 정지</button>
+      </div>
+      <div class="clip-presets" style="margin:6px 0 0">
+        <button class="chip vS">🎬 앞부분 영상 미리보기</button>
+        <button class="chip vE">🎬 뒷부분 영상 미리보기</button>
       </div>
       <div class="hint">선택 구간: <b class="clenV" style="color:var(--mist)">${fmt(effDur(t))}</b> — 슬라이더를 놓으면 그 지점의 소리가 짧게 재생됩니다. 쇼츠·릴스는 15~60초 하이라이트 추천.</div>
     </div>`;
@@ -579,8 +687,9 @@ function renderTracklist(){
     ce.addEventListener('change',()=>playSnippet(t, Math.max(t.clipStart, t.clipEnd-2), 2));
     cbox.querySelector('.pS').addEventListener('click',()=>playSnippet(t, t.clipStart, 3));
     cbox.querySelector('.pE').addEventListener('click',()=>playSnippet(t, Math.max(t.clipStart, t.clipEnd-3), 3));
-    cbox.querySelector('.pA').addEventListener('click',()=>playSnippet(t, t.clipStart, 5));
     cbox.querySelector('.pX').addEventListener('click',stopSnippet);
+    cbox.querySelector('.vS').addEventListener('click',()=>playSegment(i, t.clipStart, Math.min(8, effDur(t))));
+    cbox.querySelector('.vE').addEventListener('click',()=>playSegment(i, Math.max(t.clipStart, t.clipEnd-8), Math.min(8, effDur(t))));
     cbox.querySelectorAll('.clip-presets .chip').forEach(p=>p.addEventListener('click',()=>{
       const len=+p.dataset.len;
       if(!len){ t.clipStart=0; t.clipEnd=t.duration; }
@@ -599,6 +708,7 @@ function renderTracklist(){
     up.onclick=()=>{ if(i>0){[state.tracks[i-1],state.tracks[i]]=[state.tracks[i],state.tracks[i-1]];renderTracklist();} };
     down.onclick=()=>{ if(i<state.tracks.length-1){[state.tracks[i+1],state.tracks[i]]=[state.tracks[i],state.tracks[i+1]];renderTracklist();} };
     el.querySelector('.rm').onclick=()=>{ state.tracks.splice(i,1); renderTracklist(); drawIdle(); };
+    el.querySelector('.drag').addEventListener('pointerdown',e=>startDragReorder(e,i));
     wrap.appendChild(el); wrap.appendChild(lbox); wrap.appendChild(cbox); list.appendChild(wrap);
   });
 }
@@ -678,6 +788,81 @@ $('paletteRow').addEventListener('click',e=>{
 document.querySelectorAll('.card > h2').forEach(h=>{
   h.addEventListener('click',()=>h.closest('.card').classList.toggle('closed'));
 });
+document.querySelectorAll('.grp-h').forEach(h=>{
+  h.addEventListener('click',()=>h.parentElement.classList.toggle('open'));
+});
+bindSlider('titleSize','titleSizeV',v=>state.titleScale=v/100);
+
+/* ── 추천 팔레트 (제목색, 파형색) ── */
+const PALETTES=[
+  ['퓨어 화이트','#FFFFFF','#FFFFFF'], ['실버','#E9EDF3','#C6CFDA'], ['문라이트','#DFE6F0','#A8B6CC'],
+  ['그라파이트 펄','#D6DAE0','#9AA2AE'], ['샴페인 골드','#F4E4BC','#E5C377'], ['골드 러시','#F7DFA0','#DFAE4F'],
+  ['앰버','#F5D9A8','#E09B3D'], ['로즈','#F6D3C8','#E5A18F'], ['코랄 선셋','#FBD0BC','#F08C5F'],
+  ['피치','#FADFCB','#F0B48C'], ['아이스 블루','#DEF0FA','#9BCEEC'], ['스카이','#D3E9FA','#7FB8E8'],
+  ['오션','#C5E4EE','#5FA8C4'], ['라벤더','#E5DAF6','#BEA7E7'], ['바이올렛 네온','#E4D0FA','#A86FF0'],
+  ['오키드','#F2D6EE','#D48CC8'], ['민트','#D6F4E6','#7FE3BC'], ['에메랄드','#C8EEDD','#4FC996'],
+  ['라임 소다','#E8F6C8','#B8E05F'], ['선셋 핑크 LA','#FBD3E0','#F078A8'], ['마이애미','#FBD3F0','#6FE0E8'],
+  ['신스웨이브','#E0C8FA','#5FDDE8'], ['시티 앰버 NY','#F5DFC0','#E8A85C'], ['레트로 크림','#F5EEDD','#D8C8A8'],
+  ['체리 네온','#FAC8D0','#F05F78'], ['스틸 블루','#D5DEE8','#7F94AC'], ['세이지','#E0EAD8','#A8C094'],
+];
+{
+  const pr=$('paletteRow');
+  PALETTES.forEach(([n,t,w])=>{
+    const b=document.createElement('button'); b.className='chip';
+    b.textContent=n; b.dataset.t=t; b.dataset.w=w; pr.appendChild(b);
+  });
+}
+
+/* ── 미니 미리보기 (스크롤로 본 미리보기가 가려지면 우하단에 표시) ── */
+const miniWrap=$('miniWrap'), miniCanvas=$('miniCanvas'), miniCtx=miniCanvas.getContext('2d');
+let mainPreviewVisible=true;
+new IntersectionObserver(es=>{
+  mainPreviewVisible=es[0].isIntersecting;
+  if(mainPreviewVisible) miniDismissed=false;   /* 본 미리보기로 돌아오면 닫기 해제 */
+  miniWrap.classList.toggle('show', !mainPreviewVisible && !miniDismissed);
+  if(!mainPreviewVisible) drawMini();
+},{threshold:.12}).observe(document.querySelector('.preview-wrap'));
+let miniDismissed=false;
+function drawMini(){
+  if(!miniWrap.classList.contains('show')) return;
+  const mw=Math.round(canvas.width/2.6), mh=Math.round(canvas.height/2.6);
+  if(miniCanvas.width!==mw||miniCanvas.height!==mh){ miniCanvas.width=mw; miniCanvas.height=mh; }
+  miniCtx.drawImage(canvas,0,0,mw,mh);
+}
+miniCanvas.addEventListener('click',()=>document.querySelector('.preview-wrap').scrollIntoView({behavior:'smooth',block:'center'}));
+
+/* ── 미리보기 전체화면 ── */
+const pwrap=document.querySelector('.preview-wrap');
+function fsActive(){ return document.fullscreenElement===pwrap || document.webkitFullscreenElement===pwrap || pwrap.classList.contains('fsmode'); }
+function syncFsBtn(){ $('fsBtn').textContent = fsActive()? '✕' : '⛶'; }
+$('fsBtn').addEventListener('click',()=>{
+  if(fsActive()){
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }
+    pwrap.classList.remove('fsmode'); syncFsBtn(); drawIdle();
+    return;
+  }
+  const req=pwrap.requestFullscreen||pwrap.webkitRequestFullscreen;
+  if(req){
+    Promise.resolve(req.call(pwrap)).then(()=>{ pwrap.classList.add('fsmode'); syncFsBtn(); })
+      .catch(()=>{ pwrap.classList.add('fsmode'); syncFsBtn(); });
+  }else{ pwrap.classList.add('fsmode'); syncFsBtn(); }
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement) pwrap.classList.remove('fsmode');
+  else pwrap.classList.add('fsmode');
+  syncFsBtn(); drawIdle();
+}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&pwrap.classList.contains('fsmode')&&!document.fullscreenElement){
+    pwrap.classList.remove('fsmode'); syncFsBtn(); drawIdle();
+  }
+});
+$('miniBar').addEventListener('click',e=>{
+  if(e.target.id==='miniClose'){ miniDismissed=true; miniWrap.classList.remove('show'); return; }
+  document.querySelector('.preview-wrap').scrollIntoView({behavior:'smooth',block:'center'});
+});
 $('waveColor').addEventListener('input',e=>{ state.waveColor=e.target.value; if(!state.playing&&!state.rendering) drawIdle(); });
 $('fxRow').addEventListener('click',e=>{
   const b=e.target.closest('.chip'); if(!b) return;
@@ -693,7 +878,7 @@ $('waveRow').addEventListener('click',e=>{
   const b=e.target.closest('.chip'); if(!b) return;
   [...e.currentTarget.children].forEach(c=>c.classList.remove('on')); b.classList.add('on');
   state.wave=b.dataset.wv;
-  const defs={circle:.5, radial:.5, orbit2:.5, core:.5, mirror:.6, strings:.6, line:.64, ribbon:.64, dots:.72, bars:.74, peaks:.74, spectrum:.78};
+  const defs={circle:.5, radial:.5, orbit2:.5, mirror:.6, strings:.6, reflect:.6, flow:.6, line:.64, ribbon:.64, dots:.72, arc:.72, bars:.74, peaks:.74, spectrum:.78, skyline:.78};
   state.el.wave.y = defs[state.wave] ?? .74;
   state.el.wave.x = .5;
   syncWaveSliders();
@@ -733,12 +918,19 @@ function drawBackground(){
   const {g,w,h,T}=R;
   const bass=bassLevel(R.live);
   /* 모션 파라미터 */
-  let mz=1, mx=0, my=0;
+  let mz=1, mx=0, my=0, mr=0;
   if(state.motion==='zoom'){ mz=1.045+.035*Math.sin(T*.13); }
   else if(state.motion==='drift'){ mz=1.07; mx=Math.sin(T*.10)*w*.018; my=Math.cos(T*.083)*h*.018; }
   else if(state.motion==='pulse'){ mz=1.015+bass*.05; }
   else if(state.motion==='orbit'){ mz=1.06; mx=Math.sin(T*.07)*w*.02; my=Math.sin(T*.14)*h*.013; }
   else if(state.motion==='cinema'){ mz=1.09; mx=Math.sin(T*.028)*w*.032; my=Math.sin(T*.02)*h*.006; }
+  else if(state.motion==='ken'){ const ph=Math.sin(T*.018); mz=1.07+.055*ph; mx=ph*w*.022; my=-ph*h*.016; }
+  else if(state.motion==='sway'){ mz=1.08; mx=Math.sin(T*.09)*w*.02; my=Math.sin(T*.045)*h*.008; mr=Math.sin(T*.06)*.014; }
+  else if(state.motion==='heartbeat'){
+    const p=(T*1.05)%1;
+    const b1=Math.exp(-Math.pow(p-.12,2)/.002), b2=.55*Math.exp(-Math.pow(p-.34,2)/.003);
+    mz=1.018+(b1+b2)*.04+bass*.018;
+  }
 
   if(state.bg.type==='image'&&state.bg.img){
     const img=state.bg.img, b=state.bg;
@@ -747,7 +939,9 @@ function drawBackground(){
     const dx=(w-dw)/2 + b.ox*(Math.abs(dw-w)/2 + w*.15) + mx;
     const dy=(h-dh)/2 + b.oy*(Math.abs(dh-h)/2 + h*.15) + my;
     g.fillStyle='#06080D'; g.fillRect(0,0,w,h);
-    g.drawImage(img,dx,dy,dw,dh);
+    if(mr){ g.save(); g.translate(w/2,h/2); g.rotate(mr); g.translate(-w/2,-h/2);
+      g.drawImage(img,dx,dy,dw,dh); g.restore(); }
+    else g.drawImage(img,dx,dy,dw,dh);
     g.fillStyle=`rgba(6,8,13,${b.dark})`; g.fillRect(0,0,w,h);
   }else{
     const lg=g.createLinearGradient(0,0,w,h);
@@ -908,13 +1102,189 @@ function drawAmbient(){
         g.beginPath(); g.moveTo(x-L,y); g.lineTo(x+L,y); g.moveTo(x,y-L); g.lineTo(x,y+L); g.stroke();
       }
     }
+
+  }else if(state.ambient==='sunhaze'){
+    /* 골든 헤이즈 — LA 골든아워의 따뜻한 빛 번짐 */
+    const breathe=.8+.2*Math.sin(T*.18);
+    const sx=w*(.78+.06*Math.sin(T*.05)), sy=h*(.18+.04*Math.cos(T*.04));
+    const rr=m*.85;
+    let rg2=g.createRadialGradient(sx,sy,0,sx,sy,rr);
+    rg2.addColorStop(0,`rgba(255,196,120,${.14*I*breathe})`);
+    rg2.addColorStop(.5,`rgba(255,160,96,${.06*I*breathe})`);
+    rg2.addColorStop(1,'rgba(255,160,96,0)');
+    g.fillStyle=rg2; g.fillRect(0,0,w,h);
+    /* 수평 헤이즈 밴드 */
+    const by=h*(.62+.03*Math.sin(T*.07));
+    const lg2=g.createLinearGradient(0,by-h*.2,0,by+h*.2);
+    lg2.addColorStop(0,'rgba(255,180,110,0)');
+    lg2.addColorStop(.5,`rgba(255,180,110,${.07*I*breathe})`);
+    lg2.addColorStop(1,'rgba(255,180,110,0)');
+    g.fillStyle=lg2; g.fillRect(0,by-h*.2,w,h*.4);
+
+  }else if(state.ambient==='lightleak'){
+    /* 라이트 리크 — 필름 카메라의 빛샘이 천천히 지나감 */
+    const leaks=[[255,140,90],[255,90,130],[255,190,110]];
+    for(let i=0;i<3;i++){
+      const [r_,g_,b_]=leaks[i];
+      const ph=((T*(.028+i*.011) + i*.37) % 1.4) - .2;
+      const x=ph*w*1.2, y=h*(.15+i*.3);
+      const rad=m*(.5+i*.12);
+      const a=(.10-.02*i)*I*(.7+.3*Math.sin(T*.3+i*2));
+      const rg2=g.createRadialGradient(x,y,0,x,y,rad);
+      rg2.addColorStop(0,`rgba(${r_},${g_},${b_},${a})`);
+      rg2.addColorStop(1,`rgba(${r_},${g_},${b_},0)`);
+      g.fillStyle=rg2;
+      g.save(); g.translate(x,y); g.scale(1.9,.6); g.translate(-x,-y);
+      g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+      g.restore();
+    }
+
+  }else if(state.ambient==='citylights'){
+    /* 시티 라이트 — 지평선에 깔리는 도시 야경 보케 (NY) */
+    const horizon=h*.68;
+    const lg2=g.createLinearGradient(0,horizon-h*.12,0,horizon+h*.1);
+    lg2.addColorStop(0,'rgba(255,190,130,0)');
+    lg2.addColorStop(.5,`rgba(255,190,130,${.05*I})`);
+    lg2.addColorStop(1,'rgba(255,190,130,0)');
+    g.fillStyle=lg2; g.fillRect(0,horizon-h*.12,w,h*.22);
+    const N=Math.round(130*I*area);
+    for(let i=0;i<N;i++){
+      const r1=rand1(i), r2=rand1(i+1000), r3=rand1(i+2000), r4=rand1(i+3000);
+      const depth=Math.pow(r2,1.6);                    /* 지평선 근처에 밀집 */
+      const y=horizon + (r2<.5? -1:1)*depth*h*.16*(r3-.2);
+      const x=r1*w;
+      const warm=r4>.35;
+      const tw=.6+.4*Math.sin(T*(.3+r3*.8)+i*2.2);
+      const a=(.10+.3*r4)*tw*(1-Math.abs(y-horizon)/(h*.2));
+      if(a<=0) continue;
+      const rad=m*(.0012+r4*.0035)*(1.4-depth*.6);
+      g.fillStyle = warm? `rgba(255,196,130,${a})` : `rgba(150,195,255,${a})`;
+      g.beginPath(); g.arc(x,Math.max(0,y),rad,0,Math.PI*2); g.fill();
+    }
+
+  }else if(state.ambient==='steam'){
+    /* 스트리트 스팀 — 바닥에서 피어오르는 뉴욕 밤거리 증기 */
+    const sources=5;
+    for(let s2=0;s2<sources;s2++){
+      const srcX=w*(rand1(s2*31.7)*.9+.05);
+      const speed=.10+rand1(s2+40)*.07;
+      const K=13;
+      for(let k=0;k<K;k++){
+        const p=((T*speed + k/K + rand1(s2*7+k)*.35) % 1);
+        const y=h*1.02 - p*h*.55;
+        const x=srcX + Math.sin(p*5.2+k*1.3+s2)*w*.028*p + (rand1(k+s2*99)-.5)*w*.02;
+        const rad=m*(.035+p*.10)*(0.7+rand1(k+s2*13)*.5);
+        const a=(1-p)*(1-p)*.11*I;
+        if(a<=.004) continue;
+        const rg2=g.createRadialGradient(x,y,0,x,y,rad);
+        rg2.addColorStop(0,`rgba(220,226,235,${a})`);
+        rg2.addColorStop(1,'rgba(220,226,235,0)');
+        g.fillStyle=rg2;
+        g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+      }
+    }
+
+  }else if(state.ambient==='aurora'){
+    /* 오로라 — 상공을 흐르는 빛의 리본 */
+    const cols=[[110,235,190],[140,160,255],[90,205,250]];
+    for(let r2=0;r2<3;r2++){
+      const [cr,cg,cb]=cols[r2];
+      const yBase=h*(.14+r2*.11);
+      const segs=42;
+      g.lineCap='round'; g.lineJoin='round';
+      g.lineWidth=h*(.055-r2*.008);
+      const wobble=.55+.45*Math.sin(T*.22+r2*2.1);
+      g.strokeStyle=`rgba(${cr},${cg},${cb},${(.05+.035*wobble)*I})`;
+      g.shadowColor=`rgba(${cr},${cg},${cb},${.25*I})`; g.shadowBlur=m*.03;
+      g.beginPath();
+      for(let i=0;i<=segs;i++){
+        const x=i/segs*w;
+        const y=yBase + Math.sin(x/w*3.2+T*.16+r2*1.7)*h*.055
+                      + Math.sin(x/w*7.1+T*.09+r2)*h*.02;
+        i? g.lineTo(x,y): g.moveTo(x,y);
+      }
+      g.stroke();
+    }
+    g.shadowBlur=0;
+
+  }else if(state.ambient==='prism'){
+    /* 프리즘 플레어 — 화면을 천천히 가로지르는 스펙트럼 광선 */
+    const ang=-.5;
+    const p=((T*.045)%1.5)-.25;
+    g.save();
+    g.translate(w/2,h/2); g.rotate(ang); g.translate(-w/2,-h/2);
+    const bx=p*w*1.3-w*.15, bw2=w*.16;
+    const lg2=g.createLinearGradient(bx,0,bx+bw2,0);
+    const stops=[[255,90,110],[255,170,80],[255,235,120],[120,230,150],[100,180,255],[170,120,255]];
+    stops.forEach(([r2,g2,b2],i)=>lg2.addColorStop(i/(stops.length-1),`rgba(${r2},${g2},${b2},${.09*I})`));
+    g.fillStyle=lg2;
+    g.fillRect(bx,-h*.5,bw2,h*2);
+    g.restore();
+    /* 렌즈 플레어 점 */
+    for(let k=0;k<3;k++){
+      const fp=((T*.045+.1+k*.18)%1.5)-.25;
+      const fx=fp*w*1.3, fy=h*(.3+k*.2)+Math.sin(T*.2+k)*h*.02;
+      const rad=m*(.02+k*.012);
+      const rg2=g.createRadialGradient(fx,fy,0,fx,fy,rad);
+      rg2.addColorStop(0,`rgba(255,250,240,${.2*I})`); rg2.addColorStop(1,'rgba(255,250,240,0)');
+      g.fillStyle=rg2; g.beginPath(); g.arc(fx,fy,rad,0,Math.PI*2); g.fill();
+    }
+
+  }else if(state.ambient==='vhs'){
+    /* VHS — 스캔라인 + 롤바 + 글리치 + 색수차 라인 */
+    const lineH=Math.max(2,m*.004);
+    g.fillStyle=`rgba(0,0,0,${.13*I})`;
+    for(let y=0;y<h;y+=lineH*2) g.fillRect(0,y,w,lineH);
+    /* 아래로 흐르는 롤 밴드 */
+    const rollY=((T*h*.06)%(h*1.3))-h*.15;
+    const rg2=g.createLinearGradient(0,rollY,0,rollY+h*.12);
+    rg2.addColorStop(0,'rgba(255,255,255,0)');
+    rg2.addColorStop(.5,`rgba(255,255,255,${.05*I})`);
+    rg2.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=rg2; g.fillRect(0,rollY,w,h*.12);
+    /* 간헐 글리치 라인 + 색수차 */
+    const seed=Math.floor(T*7);
+    if(rand1(seed)>.45){
+      const gy=rand1(seed+3)*h, gh2=m*(.004+rand1(seed+7)*.008);
+      const off=m*.006*(rand1(seed+11)-.5)*2;
+      g.fillStyle=`rgba(255,70,90,${.16*I})`;  g.fillRect(off,gy,w,gh2);
+      g.fillStyle=`rgba(60,230,255,${.16*I})`; g.fillRect(-off,gy+gh2,w,gh2);
+    }
+    /* 모서리 어둡게 (트래킹 노이즈 느낌) */
+    g.fillStyle=`rgba(0,0,0,${.2*I})`;
+    g.fillRect(0,0,w,h*.015); g.fillRect(0,h*.985,w,h*.015);
+
+  }else if(state.ambient==='embers'){
+    /* 엠버 — 아래에서 떠오르는 따뜻한 불씨 */
+    const N=Math.round(80*I*area);
+    for(let i=0;i<N;i++){
+      const r1=rand1(i), r2=rand1(i+1000), r3=rand1(i+2000), r4=rand1(i+3000);
+      const speed=h*(.05+r2*.09);
+      const p=((r1*h*1.2 + T*speed) % (h*1.2));
+      const y=h*1.05 - p;
+      const x=r3*w + Math.sin(T*(.5+r2)+i*1.9)*m*.03*(p/h);
+      const life=1-p/(h*1.2);
+      const flicker=.6+.4*Math.sin(T*(2+r4*3)+i*2.6);
+      const a=(.15+.5*r4)*life*flicker;
+      if(a<=.01) continue;
+      const rad=m*(.0012+r4*.0026);
+      const warm=r4>.4;
+      g.fillStyle=warm? `rgba(255,${150+Math.round(r2*70)},70,${a})` : `rgba(255,210,130,${a})`;
+      if(r4>.75){ g.shadowColor='rgba(255,150,60,.5)'; g.shadowBlur=m*.008; } else g.shadowBlur=0;
+      g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+    }
+    g.shadowBlur=0;
+    /* 바닥의 은은한 잔광 */
+    const lg2=g.createLinearGradient(0,h*.8,0,h);
+    lg2.addColorStop(0,'rgba(255,120,50,0)'); lg2.addColorStop(1,`rgba(255,120,50,${.06*I})`);
+    g.fillStyle=lg2; g.fillRect(0,h*.8,w,h*.2);
   }
   g.restore();
 }
 
 /* ───────── 파형 ───────── */
 function drawWave(live){
-  const {g,w,h}=R, m=Math.min(w,h);
+  const {g,w,h}=R, m=Math.min(w,h), T=R.T||0;
   const C=state.waveColor, wv=state.el.wave;
   const CX=wv.x*w, CY=wv.y*h, SW=wv.sw, SH=wv.sh;
   const glowA=[0,.4,.75][state.glow], glowB=[0,.012,.026][state.glow]*m;
@@ -1147,31 +1517,136 @@ function drawWave(live){
     }
     box=[CX-usable/2, CY-maxH, usable, maxH*2];
 
-  }else if(state.wave==='core'){
-    /* 펄스 코어 — 저역에 맞춰 숨쉬는 미니멀 코어 + 퍼지는 링 */
-    const S2=(SW+SH)/2;
-    const cx=CX, cy=CY, r0=m*.11*S2;
-    const bass=bassSm;
-    const rCore=r0*(0.72+bass*.55);
-    /* 퍼지는 링 3개 (결정론적 주기) */
-    for(let k=0;k<3;k++){
-      const ph=((T*.42 + k/3) % 1);
-      const rr=r0*(1.05 + ph*1.9);
-      const a=(1-ph)*(1-ph)*.4;
-      g.strokeStyle=hexA(C,a); g.lineWidth=Math.max(1.5, m*.002*(1-ph*.5));
-      g.beginPath(); g.arc(cx,cy,rr,0,Math.PI*2); g.stroke();
+  }else if(state.wave==='reflect'){
+    /* 선셋 리플렉트 — 글로우 라인 + 수면 반사 (LA 골든아워 무드) */
+    const span=w*.92*SW, xs=CX-span/2;
+    const y0=CY, pts=96, ampH=h*.09*SH;
+    const ys=[];
+    for(let i=0;i<=pts;i++){
+      let s;
+      if(live){ s=(timeData[Math.floor(i/pts*2047)]-128)/128; }
+      else{ s=Math.sin(i*.2+T*1.9)*.3*Math.sin(Math.PI*i/pts); }
+      const env=Math.sin(Math.PI*i/pts);
+      const cur=smoothVals[i]; const t2=s*env;
+      smoothVals[i]=cur+(t2-cur)*.35;
+      ys.push(y0 - Math.abs(smoothVals[i])*ampH*1.6 - h*.004);
     }
-    /* 코어 */
-    const rg2=g.createRadialGradient(cx,cy,0,cx,cy,rCore);
-    rg2.addColorStop(0,hexA(C,.95)); rg2.addColorStop(.7,hexA(C,.5)); rg2.addColorStop(1,hexA(C,.05));
-    g.fillStyle=rg2;
-    if(glowA){ g.shadowColor=hexA(C,glowA+.1); g.shadowBlur=glowB*1.6; }
-    g.beginPath(); g.arc(cx,cy,rCore,0,Math.PI*2); g.fill();
+    const curve=(arr)=>{ g.beginPath(); g.moveTo(xs,arr[0]);
+      for(let i=1;i<pts;i++){ const xc=xs+((i+.5)/pts)*span; g.quadraticCurveTo(xs+i/pts*span, arr[i], xc, (arr[i]+arr[i+1])/2); }
+      g.lineTo(xs+span,arr[pts]); };
+    /* 본선 */
+    curve(ys);
+    g.lineWidth=Math.max(2.5,w*.0026); g.lineCap='round'; g.lineJoin='round';
+    g.strokeStyle=hexA(C,.96);
+    if(glowA){ g.shadowColor=hexA(C,glowA+.15); g.shadowBlur=glowB*1.5; }
+    g.stroke(); g.shadowBlur=0;
+    /* 수면 기준선 */
+    g.strokeStyle=hexA(C,.35); g.lineWidth=Math.max(1.5,w*.0012);
+    g.beginPath(); g.moveTo(xs,y0); g.lineTo(xs+span,y0); g.stroke();
+    /* 반사 — 아래로 뒤집힌 곡선을 스캔라인 마스크로 */
+    const ys2=ys.map(y=>2*y0-y);
+    g.save();
+    g.beginPath();
+    const bands=9;
+    for(let b=0;b<bands;b++){
+      const bh=ampH*1.8/bands;
+      g.rect(xs, y0+b*bh*1.28+h*.004, span, bh*.72);
+    }
+    g.clip();
+    g.globalAlpha=.4;
+    curve(ys2);
+    g.lineWidth=Math.max(2,w*.002); g.strokeStyle=hexA(C,.8); g.stroke();
+    g.restore();
+    box=[xs, y0-ampH*1.8, span, ampH*3.6];
+
+  }else if(state.wave==='skyline'){
+    /* 스카이라인 — 빌딩 실루엣이 음악에 반응 (NY 무드) */
+    const N=32;
+    const span=w*.88*SW, xs=CX-span/2, base=CY, maxH=h*.26*SH;
+    for(let i=0;i<N;i++){
+      const r1=rand1(i*13.7), r2=rand1(i*7.3+50), r3=rand1(i*3.1+99);
+      const unit=span/N;
+      const bw2=unit*(.55+r1*.38);
+      const x=xs+i*unit+(unit-bw2)/2;
+      const env=.35+.65*Math.sin(Math.PI*i/(N-1));
+      const v=getAmp(i,N,live)*env;
+      const bh=Math.max(h*.015, v*maxH*(.55+r2*.7));
+      const grad2=g.createLinearGradient(0,base-bh,0,base);
+      grad2.addColorStop(0,hexA(C,.9)); grad2.addColorStop(1,hexA(C,.18));
+      g.fillStyle=grad2;
+      if(glowA&&v>.55){ g.shadowColor=hexA(C,glowA*.7); g.shadowBlur=glowB*.7; } else g.shadowBlur=0;
+      g.fillRect(x, base-bh, bw2, bh);
+      /* 안테나 & 옥상 불빛 */
+      if(r3>.72){
+        const ax=x+bw2/2, ah=bh*.22;
+        g.strokeStyle=hexA(C,.7); g.lineWidth=Math.max(1,m*.0012);
+        g.beginPath(); g.moveTo(ax,base-bh); g.lineTo(ax,base-bh-ah); g.stroke();
+        g.fillStyle=hexA(C,.95);
+        g.beginPath(); g.arc(ax,base-bh-ah,m*.0018,0,Math.PI*2); g.fill();
+      }
+    }
     g.shadowBlur=0;
-    /* 얇은 위성 링 */
-    g.strokeStyle=hexA(C,.85); g.lineWidth=Math.max(2,m*.0022);
-    g.beginPath(); g.arc(cx,cy,rCore*1.18,0,Math.PI*2); g.stroke();
-    box=[cx-r0*3, cy-r0*3, r0*6, r0*6];
+    g.strokeStyle=hexA(C,.22); g.lineWidth=Math.max(1.5,h*.0015);
+    g.beginPath(); g.moveTo(xs,base); g.lineTo(xs+span,base); g.stroke();
+    box=[xs, base-maxH*1.25, span, maxH*1.25];
+
+  }else if(state.wave==='flow'){
+    /* 파티클 플로우 — 파형 궤적을 따라 흐르는 입자들 */
+    const span=w*.9*SW, xs=CX-span/2;
+    const y0=CY, ampH=h*.09*SH, pts=64;
+    for(let i=0;i<=pts;i++){
+      let s;
+      if(live){ s=(timeData[Math.floor(i/pts*2047)]-128)/128; }
+      else{ s=Math.sin(i*.25+T*1.8)*.3*Math.sin(Math.PI*i/pts); }
+      const env=Math.sin(Math.PI*i/pts);
+      const cur=smoothVals[i]; const t2=s*env;
+      smoothVals[i]=cur+(t2-cur)*.35;
+    }
+    const yAt=f=>{ const p=f*pts, i0=Math.min(pts-1,Math.floor(p)), fr=p-i0;
+      return y0+(smoothVals[i0]+(smoothVals[i0+1]-smoothVals[i0])*fr)*ampH; };
+    /* 가이드 곡선 (희미하게) */
+    g.beginPath();
+    for(let i=0;i<=pts;i++){ const x=xs+i/pts*span, y=y0+smoothVals[i]*ampH;
+      i? g.lineTo(x,y): g.moveTo(x,y); }
+    g.strokeStyle=hexA(C,.14); g.lineWidth=Math.max(1.5,w*.0012); g.stroke();
+    /* 입자 */
+    const M=90;
+    for(let i=0;i<M;i++){
+      const r1=rand1(i), r2=rand1(i+500), r3=rand1(i+900);
+      const p=((r1 + T*(.06+r2*.09)) % 1);
+      const x=xs+p*span;
+      const y=yAt(p) + (r3-.5)*h*.012;
+      const edge=Math.sin(Math.PI*p);
+      const rad=m*(.0012+r2*.0022);
+      g.fillStyle=hexA(C,(.25+.6*r3)*edge);
+      if(glowA&&r3>.72){ g.shadowColor=hexA(C,glowA); g.shadowBlur=glowB*.8; } else g.shadowBlur=0;
+      g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+    }
+    g.shadowBlur=0;
+    box=[xs, y0-ampH*1.4, span, ampH*2.8];
+
+  }else if(state.wave==='arc'){
+    /* 아치 EQ — 반원 아치를 따라 도는 이퀄라이저 바 */
+    const S2=(SW+SH)/2;
+    const cx=CX, cy=CY+m*.05*SH, r0=m*.24*S2, N=40, maxL=m*.10*SH;
+    g.lineCap='round';
+    for(let i=0;i<N;i++){
+      const a=Math.PI + (i/(N-1))*Math.PI;   /* 180° 아치 (위쪽 반원) */
+      const env=.3+.7*Math.sin(Math.PI*i/(N-1));
+      const v=getAmp(i,N,live)*env;
+      const L=Math.max(m*.008, v*maxL);
+      g.lineWidth=Math.max(2.5, m*.007);
+      g.strokeStyle=hexA(C, .4+.6*v);
+      if(glowA&&v>.5){ g.shadowColor=hexA(C,glowA); g.shadowBlur=glowB*.8; } else g.shadowBlur=0;
+      g.beginPath();
+      g.moveTo(cx+Math.cos(a)*r0, cy+Math.sin(a)*r0);
+      g.lineTo(cx+Math.cos(a)*(r0+L), cy+Math.sin(a)*(r0+L));
+      g.stroke();
+    }
+    g.shadowBlur=0;
+    g.strokeStyle=hexA(C,.2); g.lineWidth=1.5;
+    g.beginPath(); g.arc(cx,cy,r0*.94,Math.PI,Math.PI*2); g.stroke();
+    box=[cx-r0-maxL, cy-r0-maxL, (r0+maxL)*2, r0+maxL];
   }
   g.restore();
   if(R.preview&&box) HIT.push({id:'wave', x:box[0], y:box[1], w:box[2], h:box[3]});
@@ -1198,7 +1673,7 @@ function drawTitle(title, idx, total, progress, tNow){
   const {x:tx, y:ty}=titleAnchor();
 
   const F=state.font;
-  let fs=Math.round(w*(portrait?.058:.044)*F.mul);
+  let fs=Math.round(w*(portrait?.058:.044)*F.mul*state.titleScale);
   const setFont=()=>g.font=`${F.weight} ${fs}px ${F.fam},'Noto Sans KR',sans-serif`;
   setFont();
   const maxW = w*(circleLike&&!state.el.title.custom? .34 : .86);
@@ -1294,6 +1769,7 @@ function drawIdle(){
   const lt=state.tracks.find(tr=>tr.lyrics&&tr.lyrics.length);
   if(lt) drawLyrics(lt, 0, lt.lyrics[0].text);
   drawHover();
+  drawMini();
 }
 
 let rafId=null;
@@ -1308,6 +1784,7 @@ function loop(){
   const elapsed=audioCtx.currentTime - state.trackStartAt;
   drawTitle(t.name, state.currentIdx, state.tracks.length, elapsed/effDur(t));
   drawLyrics(t, t.clipStart+elapsed);
+  drawMini();
   rafId=requestAnimationFrame(loop);
 }
 
@@ -1360,6 +1837,34 @@ const endDrag=e=>{ if(dragging){ dragging=null; canvas.style.cursor=hoverId?'gra
 canvas.addEventListener('pointerup',endDrag);
 canvas.addEventListener('pointercancel',endDrag);
 
+/* ── 구간 영상 미리보기: 해당 곡 하나만, 지정 지점부터 애니메이션과 함께 재생 ── */
+function playSegment(i, startAbs, dur){
+  if(state.rendering) return;
+  if(state.playing){ try{srcNode&&srcNode.stop();}catch(e){} cancelAnimationFrame(rafId); }
+  ensureCtx(); stopSnippet();
+  const t=state.tracks[i];
+  state.mode='preview'; state.playing=true; state.solo=true;
+  state.playAllStart=audioCtx.currentTime;
+  state.currentIdx=i;
+  state.trackStartAt=audioCtx.currentTime-(startAbs-t.clipStart);
+  state.titleShownAt=performance.now();
+  srcNode=audioCtx.createBufferSource(); srcNode.buffer=t.buffer;
+  srcNode.connect(analyser); analyser.connect(audioCtx.destination);
+  srcNode.onended=()=>{ if(state.playing) finishPlayback(); };
+  srcNode.start(0, Math.max(0,startAbs), Math.max(.3,dur));
+  $('previewBtn').disabled=true; $('renderBtn').disabled=true;
+  $('stopBtn').style.display='flex';
+  setStatus(`🎬 구간 미리보기 — 「${t.name}」`);
+  $('progress').style.display='block';
+  const tick=()=>{ if(!state.playing||!state.solo) return;
+    const el2=audioCtx.currentTime-state.trackStartAt;
+    $('progressFill').style.width=Math.min(100, el2/effDur(t)*100)+'%';
+    setTimeout(tick,300); };
+  tick();
+  loop();
+  document.querySelector('.preview-wrap').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
 /* ───────── 미리보기 재생 (클립 구간 반영) ───────── */
 function playTrack(i){
   const t=state.tracks[i];
@@ -1390,7 +1895,7 @@ function updateProgress(){
   tick();
 }
 function finishPlayback(){
-  state.playing=false;
+  state.playing=false; state.solo=false;
   cancelAnimationFrame(rafId);
   if(recorder&&recorder.state!=='inactive'){ setStatus('인코딩 마무리 중…'); recorder.stop(); }
   else setStatus('미리보기가 끝났습니다.');
@@ -1568,9 +2073,8 @@ async function renderOffline(){
       if(dec===false) throw new Error('audio track undecodable');
     }catch(e){
       console.warn('오디오 자가 검증 실패:', e);
-      state.rendering=false; resetUI();
-      setStatus('이 브라우저의 고속 렌더가 소리를 만들지 못해 <b>실시간 호환 모드</b>로 자동 전환합니다 — 음악을 재생하며 녹화하므로 곡 길이만큼 걸립니다.');
-      startRealtime();
+      state.rendering=false; resetUI(); drawIdle();
+      offerRealtime('고속 렌더 결과에서 오디오 트랙을 확인하지 못했습니다.');
       return true;
     }
   }
@@ -1595,6 +2099,7 @@ async function renderOffline(){
     +(container==='webm'? '<br>이 브라우저는 MP4용 AAC 오디오 인코더가 없어 WebM(소리 포함)으로 저장했습니다 — 유튜브 업로드에는 문제없습니다.':''));
   $('progressFill').style.width='100%';
   state.rendering=false; resetUI(); drawIdle();
+  showTimestamps();
   return true;
 }
 
@@ -1632,20 +2137,30 @@ function startRealtime(){
 }
 
 /* ───────── 시작/중지 ───────── */
+/* 자동 재생 없이, 사용자가 원할 때만 호환 모드로 전환 */
+function offerRealtime(reason){
+  setStatus(reason+' 아래 버튼을 누르면 <b>호환 모드</b>(음악을 재생하며 녹화 — 곡 길이만큼 소요)로 다시 만들 수 있어요.');
+  const b=document.createElement('button');
+  b.className='chip'; b.style.alignSelf='center'; b.style.margin='8px auto 0'; b.style.display='block';
+  b.textContent='🔁 호환 모드로 렌더 시작';
+  b.onclick=()=>{ b.remove(); startRealtime(); };
+  $('downloads').appendChild(b);
+}
 async function startRender(){
   if(!state.tracks.length){ setStatus('먼저 음악 파일을 추가해 주세요.'); return; }
   ensureCtx(); stopSnippet();
   if(window.VideoEncoder && window.AudioEncoder && window.Mediabunny){
     const ok=await renderOffline().catch(e=>{ console.error(e); state.rendering=false; resetUI(); return false; });
-    if(ok) return;
-    setStatus('고속 렌더를 지원하지 않는 환경이라 실시간 녹화 방식으로 진행합니다.');
+    if(ok) return;   /* 성공이든 검증실패 안내든 여기서 종료 — 자동 재생 없음 */
+    offerRealtime('이 브라우저는 고속 렌더를 지원하지 않습니다.');
+    return;
   }
-  startRealtime();
+  offerRealtime('이 브라우저는 고속 렌더(WebCodecs)를 지원하지 않습니다.');
 }
 function startPreview(){
   if(!state.tracks.length){ setStatus('먼저 음악 파일을 추가해 주세요.'); return; }
   ensureCtx(); stopSnippet();
-  state.mode='preview'; state.playing=true; state.playAllStart=audioCtx.currentTime;
+  state.mode='preview'; state.playing=true; state.solo=false; state.playAllStart=audioCtx.currentTime;
   $('previewBtn').disabled=true; $('renderBtn').disabled=true;
   $('stopBtn').style.display='flex';
   playTrack(0); loop();
@@ -1653,7 +2168,7 @@ function startPreview(){
 function stopAll(){
   if(state.rendering){ state.cancelRender=true; return; }
   if(!state.playing) return;
-  state.playing=false;
+  state.playing=false; state.solo=false;
   try{ srcNode&&srcNode.stop(); }catch(e){}
   cancelAnimationFrame(rafId);
   if(recorder&&recorder.state!=='inactive'){ recorder.stop(); setStatus('중지됨 — 여기까지 녹화된 영상이 저장 목록에 나타납니다.'); }
@@ -1667,6 +2182,32 @@ function resetUI(){
 }
 function setStatus(html){ $('status').innerHTML=html; }
 
+/* ── 유튜브 타임스탬프 생성 ── */
+function buildTimestamps(){
+  if(!state.tracks.length) return '';
+  const total=totalDur(), useH=total>=3600;
+  const f=s=>{ s=Math.floor(s);
+    const hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+    return useH? `${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`
+               : `${mm}:${String(ss).padStart(2,'0')}`; };
+  let acc=0; const out=[];
+  for(const t of state.tracks){ out.push(`${f(acc)} ${t.name}`); acc+=effDur(t); }
+  return out.join('\n');
+}
+function showTimestamps(){
+  if(!state.tracks.length){ setStatus('먼저 음악 파일을 추가해 주세요.'); return; }
+  const box=$('tsBox');
+  box.value=buildTimestamps();
+  box.style.display='block'; $('tsCopy').style.display='inline-block';
+}
+$('tsBtn').addEventListener('click',showTimestamps);
+$('tsCopy').addEventListener('click',async()=>{
+  const box=$('tsBox');
+  try{ await navigator.clipboard.writeText(box.value); $('tsCopy').textContent='✔ 복사됨!'; }
+  catch(e){ box.select(); document.execCommand('copy'); $('tsCopy').textContent='✔ 복사됨!'; }
+  setTimeout(()=>$('tsCopy').textContent='📋 복사', 1600);
+});
+
 $('previewBtn').addEventListener('click',startPreview);
 $('renderBtn').addEventListener('click',startRender);
 $('stopBtn').addEventListener('click',stopAll);
@@ -1677,7 +2218,6 @@ setInterval(()=>{ if(!state.playing&&!state.rendering&&!dragging) drawIdle(); },
 </script>
 
 <script>
-/* PWA 서비스워커 등록 (https 또는 localhost에서만 동작) */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
